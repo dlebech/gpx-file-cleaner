@@ -276,7 +276,12 @@ class GPXCleaner {
         const formattedXml = '<?xml version="1.0" encoding="UTF-8"?>\n' + 
             this.formatXML(xmlString);
         
-        const blob = new Blob([formattedXml], { type: 'application/gpx+xml' });
+        // Use a generic binary type rather than 'application/gpx+xml'. Firefox
+        // (and other browsers) can have a per-type handler set to "Open in
+        // Firefox" for the GPX/XML content type, which makes it save the file
+        // AND open it in a new tab, spiralling into a cascade of repeated
+        // downloads. octet-stream forces a plain "Save" with no handler.
+        const blob = new Blob([formattedXml], { type: 'application/octet-stream' });
         const url = URL.createObjectURL(blob);
         
         const a = document.createElement('a');
